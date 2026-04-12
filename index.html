@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>Gastos Dúo</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+
+    <div id="pantalla-login" class="pantalla-auth" style="display: flex;">
+        <div class="vidrio-card">
+            <div class="brand">
+                <span class="material-symbols-outlined logo-icon">payments</span>
+                <h1>Gastos Dúo</h1>
+            </div>
+            <p>Control financiero compartido de alto nivel.</p>
+            <button class="btn-google" onclick="iniciarSesionGoogle()">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                <span>Continuar con Google</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="pantalla-vinculacion" class="pantalla-auth" style="display: none;">
+        <div class="vidrio-card">
+            <h2>Bienvenido, <span id="nombre-usuario-auth"></span></h2>
+            <div class="vinculacion-grid">
+                <button class="btn-primary-big" onclick="crearNuevoEspacio()">Crear Nuevo Espacio</button>
+                <div class="divisor">O ÚNETE A TU PAREJA</div>
+                <input type="text" id="input-codigo-unirse" class="input-moderno" placeholder="Código (Ej: AB12CD)" maxlength="6">
+                <button class="btn-secondary" onclick="unirseEspacio()">Unirme al Espacio</button>
+            </div>
+            <button class="btn-link" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+    </div>
+
+    <div id="app-principal" class="oculto">
+        <nav class="navbar-bottom">
+            <div class="nav-item active" onclick="cambiarSeccion('balance', this)">
+                <span class="material-symbols-outlined">dashboard</span><span>Inicio</span>
+            </div>
+            <div class="nav-item" onclick="cambiarSeccion('historial', this)">
+                <span class="material-symbols-outlined">receipt_long</span><span>Historial</span>
+            </div>
+            <div class="nav-item floating-add" onclick="abrirModalGasto()">
+                <div class="add-circle"><span class="material-symbols-outlined">add</span></div>
+            </div>
+            <div class="nav-item" onclick="cambiarSeccion('recurrentes', this)">
+                <span class="material-symbols-outlined">event_repeat</span><span>Fijos</span>
+            </div>
+            <div class="nav-item" onclick="cambiarSeccion('configuracion', this)">
+                <span class="material-symbols-outlined">settings</span><span>Ajustes</span>
+            </div>
+        </nav>
+
+        <main class="main-container">
+            <header class="main-header">
+                <div>
+                    <h2 id="titulo-saludo">Hola 👋</h2>
+                    <p id="descripcion-balance">Saldo Compartido</p>
+                </div>
+                <button class="btn-logout" onclick="cerrarSesion()"><span class="material-symbols-outlined">logout</span></button>
+            </header>
+
+            <section id="balance" class="seccion-activa">
+                <div class="card-hero">
+                    <span class="hero-label">Balance Total</span>
+                    <h1 id="txt-saldo-total" class="hero-amount">$0.00</h1>
+                </div>
+
+                <div class="grid-perfiles">
+                    <div class="perfil-card" id="perfil-1">
+                        <div class="perfil-header" onclick="toggleCuentasPerfil(1)">
+                            <h3 id="perfil-1-nombre">Usuario 1</h3>
+                            <p id="perfil-1-total">$0.00</p>
+                        </div>
+                        <div id="cuentas-perfil-1" class="cuentas-collapse" style="display: none;">
+                            <div id="contenedor-cuentas-hombre" class="lista-cuentas-mini"></div>
+                        </div>
+                    </div>
+                    <div class="perfil-card" id="perfil-2">
+                        <div class="perfil-header" onclick="toggleCuentasPerfil(2)">
+                            <h3 id="perfil-2-nombre">Usuario 2</h3>
+                            <p id="perfil-2-total">$0.00</p>
+                        </div>
+                        <div id="cuentas-perfil-2" class="cuentas-collapse" style="display: none;">
+                            <div id="contenedor-cuentas-pareja" class="lista-cuentas-mini"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-block">
+                    <h3>Movimientos Recientes</h3>
+                    <div id="resumen-ultimos" class="lista-minimal"></div>
+                </div>
+            </section>
+
+            <section id="historial" style="display: none;">
+                <div class="section-block">
+                    <h3>Historial</h3>
+                    <div id="contenedor-historial" class="lista-minimal"></div>
+                </div>
+            </section>
+
+            <section id="recurrentes" style="display: none;">
+                <div class="section-header-flex">
+                    <h3>Gastos Fijos</h3>
+                    <button class="btn-small" onclick="abrirModalRecurrente()">+ Añadir</button>
+                </div>
+                <div id="contenedor-recurrentes" class="grid-recurrentes"></div>
+            </section>
+
+            <section id="configuracion" style="display: none;">
+                <div class="config-card">
+                    <label>Código de Pareja</label>
+                    <div class="codigo-box">
+                        <span id="codigo-pareja">------</span>
+                        <button onclick="copiarCodigoPareja()"><span class="material-symbols-outlined">content_copy</span></button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <div class="section-header-flex"><h3>Cuentas</h3><button class="btn-small" onclick="abrirModalCuenta()">+</button></div>
+                    <div id="lista-cuentas-config" class="chips-container"></div>
+                </div>
+                <div class="config-card">
+                    <div class="section-header-flex"><h3>Categorías de Gasto</h3><button class="btn-small" onclick="abrirModalCategoria('gasto')">+</button></div>
+                    <ul id="lista-cat-gastos" class="lista-ajustes"></ul>
+                </div>
+                <div class="config-card">
+                    <div class="section-header-flex"><h3>Categorías de Ingreso</h3><button class="btn-small" onclick="abrirModalCategoria('ingreso')">+</button></div>
+                    <ul id="lista-cat-ingresos" class="lista-ajustes"></ul>
+                </div>
+                <div class="config-card">
+                    <div class="section-header-flex"><h3>Tiendas / Orígenes</h3><button class="btn-small" onclick="abrirModalTienda()">+</button></div>
+                    <div id="lista-tiendas-config" class="chips-container"></div>
+                </div>
+            </section>
+        </main>
+
+        <div id="modal-gasto" class="modal-overlay">
+            <div class="modal-card">
+                <div class="modal-header"><h3>Nuevo Registro</h3><button onclick="cerrarModal('modal-gasto')">×</button></div>
+                <form onsubmit="guardarMovimiento(event)">
+                    <div class="form-row">
+                        <select id="tipo-mov" class="input-moderno" onchange="actualizarListasFormulario()"><option value="gasto">🔴 Gasto</option><option value="ingreso">🟢 Ingreso</option></select>
+                        <input type="number" step="0.01" placeholder="0.00" required class="input-moderno monto-input">
+                    </div>
+                    <select id="cuenta-mov" class="input-moderno" required></select>
+                    <div class="form-row">
+                        <select id="cat-mov" class="input-moderno" required></select>
+                        <select id="subcat-mov" class="input-moderno"></select>
+                    </div>
+                    <input type="text" id="tienda-mov" list="tiendas-sugeridas" class="input-moderno" placeholder="Tienda / Origen">
+                    <datalist id="tiendas-sugeridas"></datalist>
+                    <input type="text" id="concepto-mov" class="input-moderno" placeholder="Concepto / Notas">
+                    <button type="submit" class="btn-primary-big">Guardar</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="modal-cuenta" class="modal-overlay"><div class="modal-card">
+            <div class="modal-header"><h3>Añadir Cuenta</h3><button onclick="cerrarModal('modal-cuenta')">×</button></div>
+            <form onsubmit="guardarNuevaCuenta(event)">
+                <input type="text" id="nueva-cuenta-nombre" required class="input-moderno" placeholder="Ej: BBVA, Efectivo">
+                <select id="nueva-cuenta-perfil" class="input-moderno" required>
+                    <option value="perfil1" id="opcion-perfil-1">Mi Cuenta</option>
+                    <option value="perfil2" id="opcion-perfil-2">Cuenta Pareja</option>
+                    <option value="compartida">Compartida</option>
+                </select>
+                <button type="submit" class="btn-primary-big">Guardar Cuenta</button>
+            </form>
+        </div></div>
+
+        <div id="modal-categoria" class="modal-overlay"><div class="modal-card">
+            <div class="modal-header"><h3>Configurar Categoría</h3><button onclick="cerrarModal('modal-categoria')">×</button></div>
+            <form onsubmit="guardarNuevaCategoria(event)">
+                <input type="hidden" id="nueva-cat-tipo">
+                <input type="text" id="nueva-cat-nombre" required class="input-moderno" placeholder="Nombre Categoría">
+                <input type="text" id="nueva-cat-subs" class="input-moderno" placeholder="Subcategorías (coma, para, separar)">
+                <button type="submit" class="btn-primary-big">Guardar Categoría</button>
+            </form>
+        </div></div>
+
+        <div id="modal-tienda" class="modal-overlay"><div class="modal-card">
+            <div class="modal-header"><h3>Nueva Tienda</h3><button onclick="cerrarModal('modal-tienda')">×</button></div>
+            <form onsubmit="guardarNuevaTienda(event)">
+                <input type="text" id="nueva-tienda-nombre" required class="input-moderno" placeholder="Nombre (Ej: Amazon)">
+                <button type="submit" class="btn-primary-big">Guardar</button>
+            </form>
+        </div></div>
+
+        <div id="modal-editar" class="modal-overlay"><div class="modal-card">
+            <div class="modal-header"><h3>Editar Registro</h3><button onclick="cerrarModal('modal-editar')">×</button></div>
+            <form onsubmit="guardarEdicionMovimiento(event)">
+                <input type="hidden" id="edit-id">
+                <textarea id="edit-notas" class="input-moderno" rows="3" placeholder="Notas..."></textarea>
+                <button type="submit" class="btn-primary-big">Actualizar</button>
+                <button type="button" class="btn-link text-danger" style="width:100%" onclick="borrarRegistro('movimientos', document.getElementById('edit-id').value, 'modal-editar')">Eliminar Definitivamente</button>
+            </form>
+        </div></div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
